@@ -6,7 +6,7 @@
 import PanelAnimation from './PanelAnimation.js';
 
 export default class CurvedPanel {
-  constructor({ media, radius, opacity = 0.7, feather = 0, animation = {} }) {
+  constructor({ media, radius, opacity = 0.95, feather = 0, animation = {} }) {
     this.media = media;
     this.radius = radius;
     this.animation = new PanelAnimation(animation);
@@ -21,7 +21,7 @@ export default class CurvedPanel {
       alphaMap: feather > 0 ? CurvedPanel.featherTexture(feather) : null, // soft edges
       // false = overlapping panels blend together instead of hiding each other.
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: THREE.SubtractiveBlending
     });
 
     // Empty geometry until MediaCylinder calls build().
