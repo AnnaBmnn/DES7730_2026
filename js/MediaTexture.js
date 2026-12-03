@@ -55,30 +55,49 @@ export default class MediaTexture {
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.setAttribute('webkit-playsinline', '');
-    video.preload = 'auto';
-
-    video.play().catch(() => MediaTexture.playOnFirstTap(video));
+    video.preload = 'auto'; // load now so it starts instantly when revealed
+    // No autoplay: CurvedPanel calls play() / pause() when the panel shows / hides.
     return video;
   }
 
+  /** Start the video (no-op for images or if already playing). */
+  play() {
+    if (!this.video || this.playing) return;
+    this.playing = true;
+    this.video.play().catch(() => {
+      // Phones can block play() until the user taps the page.
+      if (this.playing) MediaTexture.retryOnTap(this);
+    });
+  }
+
+  /** Pause the video (no-op for images or if already paused). */
+  pause() {
+    if (!this.video || !this.playing) return;
+    this.playing = false;
+    this.video.pause();
+  }
+
   /**
-   * Phones can block autoplay until the user interacts with the page.
-   * Retry play() on the first tap anywhere on the screen.
+   * Autoplay blocked: on the first tap anywhere, start every video that
+   * should be playing. One shared listener for all videos.
    */
-  static playOnFirstTap(video) {
+  static retryOnTap(media) {
+    MediaTexture.waiting ??= new Set();
+    MediaTexture.waiting.add(media);
+    if (MediaTexture.unlock) return; // listener already installed
+
     console.info('[MediaTexture] autoplay blocked — waiting for a tap');
-
-    const tryPlay = () => {
-      video.play()
-        .then(() => {
-          document.removeEventListener('touchend', tryPlay);
-          document.removeEventListener('click', tryPlay);
-        })
-        .catch((err) => console.warn('[MediaTexture] play failed:', err));
+    MediaTexture.unlock = () => {
+      MediaTexture.waiting.forEach((m) => {
+        if (m.playing) m.video.play().catch((err) => console.warn('[MediaTexture]', err));
+      });
+      MediaTexture.waiting.clear();
+      // touchend/click count as a "user gesture" for iOS; touchstart doesn't always.
+      document.removeEventListener('touchend', MediaTexture.unlock);
+      document.removeEventListener('click', MediaTexture.unlock);
+      MediaTexture.unlock = null;
     };
-
-    // touchend/click count as a "user gesture" for iOS; touchstart doesn't always.
-    document.addEventListener('touchend', tryPlay);
-    document.addEventListener('click', tryPlay);
+    document.addEventListener('touchend', MediaTexture.unlock);
+    document.addEventListener('click', MediaTexture.unlock);
   }
 }

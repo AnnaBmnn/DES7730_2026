@@ -18,55 +18,112 @@ export const EASINGS = {
 };
 
 /**
- * PanelAnimation — moves a panel along its normal (toward the viewer and back).
+ * PanelAnimation — drives how far a panel moves along its normal
+ * (toward the viewer) and, in gaze mode, how visible it is.
  *
- * Timeline of one cycle (when loop = true):
- *   delay → go out (duration) → hold → come back (duration) → hold → go out …
+ * trigger: 'gaze'  → hidden by default. Once looked at:
+ *                    in (duration, finishes even if the gaze leaves)
+ *                    → stays while gazed, then `linger` seconds after the gaze left
+ *                    → out (durationOut): goes back and hides.
+ *                    Looking at it again during "out" brings it back in.
+ * trigger: 'loop'  → always visible; goes out and back forever:
+ *                    delay → out (duration) → hold → back (duration) → hold → …
  */
 export default class PanelAnimation {
   static DEFAULTS = {
     enabled: true,
-    distance: 0.5,     // meters the panel moves out along its normal
-    duration: 2,       // seconds to go out (same to come back)
-    delay: 0,          // seconds before the first movement
-    hold: 0.5,         // seconds paused at each end
-    easing: 'sine',    // see EASINGS above
-    loop: true,        // false = go out once and stay there
+    trigger: 'gaze',     // 'gaze' | 'loop'
+    distance: 0.5,       // meters the panel moves toward the viewer
+    duration: 1.5,       // seconds to come out
+    durationOut: null,   // seconds to go back (null = same as duration)
+    easing: 'sine',      // see EASINGS above
+    // gaze mode only:
+    linger: 2,           // seconds it stays visible after the gaze leaves
+    // loop mode only:
+    delay: 0,            // seconds before the first movement
+    hold: 0.5,           // seconds paused at each end
+    loop: true,          // false = go out once and stay there
   };
 
   constructor(options = {}) {
     Object.assign(this, PanelAnimation.DEFAULTS, options);
     this.elapsed = 0;
+    this.progress = 0; // gaze mode: 0 = hidden/back, 1 = visible/out
+    this.state = 'hidden'; // gaze mode: hidden → in → shown → out → hidden
+    this.lingerTime = 0;
   }
 
-  /** Returns the current distance from the cylinder surface, in meters. */
-  update(delta) {
-    if (!this.enabled) return 0;
+  /** True when the panel must be invisible while not revealed. */
+  get hiddenByDefault() {
+    return this.enabled && this.trigger === 'gaze';
+  }
 
+  /**
+   * Returns the eased progress (0 → 1, can overshoot with easeOutBack).
+   * gazed: is the viewer looking at this panel (gaze mode only).
+   */
+  update(delta, gazed = false) {
+    if (!this.enabled) return 0;
+    const ease = EASINGS[this.easing] || EASINGS.sine;
+    return ease(this.trigger === 'gaze' ? this.updateGaze(delta, gazed) : this.updateLoop(delta));
+  }
+
+  /**
+   * Gaze state machine:
+   *   hidden ──gazed──▶ in ──progress = 1──▶ shown ──linger s without gaze──▶ out ──▶ hidden
+   *                      ▲                                                     │
+   *                      └──────────────────── gazed again ────────────────────┘
+   */
+  updateGaze(delta, gazed) {
+    const outTime = this.durationOut ?? this.duration;
+
+    switch (this.state) {
+      case 'hidden':
+        if (gazed) this.state = 'in';
+        break;
+
+      case 'in': // keeps going even if the gaze leaves
+        this.progress = Math.min(1, this.progress + delta / this.duration);
+        if (this.progress >= 1) {
+          this.state = 'shown';
+          this.lingerTime = 0;
+        }
+        break;
+
+      case 'shown':
+        // Countdown only while not looked at; looking again resets it.
+        this.lingerTime = gazed ? 0 : this.lingerTime + delta;
+        if (this.lingerTime >= this.linger) this.state = 'out';
+        break;
+
+      case 'out':
+        if (gazed) {
+          this.state = 'in'; // looked at again: come back
+          break;
+        }
+        this.progress = Math.max(0, this.progress - delta / outTime);
+        if (this.progress <= 0) this.state = 'hidden';
+        break;
+    }
+
+    return this.progress;
+  }
+
+  updateLoop(delta) {
     this.elapsed += delta;
     const t = this.elapsed - this.delay;
     if (t <= 0) return 0;
 
-    const ease = EASINGS[this.easing] || EASINGS.sine;
-
-    if (!this.loop) {
-      return this.distance * ease(Math.min(t / this.duration, 1));
-    }
+    if (!this.loop) return Math.min(t / this.duration, 1);
 
     const cycle = 2 * (this.duration + this.hold);
     const time = t % cycle;
 
-    let progress;
-    if (time < this.duration) {
-      progress = time / this.duration;                      // going out
-    } else if (time < this.duration + this.hold) {
-      progress = 1;                                         // hold out
-    } else if (time < 2 * this.duration + this.hold) {
-      progress = 1 - (time - this.duration - this.hold) / this.duration; // coming back
-    } else {
-      progress = 0;                                         // hold in
+    if (time < this.duration) return time / this.duration;                 // going out
+    if (time < this.duration + this.hold) return 1;                        // hold out
+    if (time < 2 * this.duration + this.hold) {
+      return 1 - (time - this.duration - this.hold) / this.duration;       // coming back
     }
-
-    return this.distance * ease(progress);
+    return 0;                                                              // hold in
   }
 }

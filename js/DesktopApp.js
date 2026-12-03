@@ -33,7 +33,7 @@ export default class DesktopApp extends App {
     window.addEventListener('resize', () => this.resize());
 
     this.hideLoading();
-    this.showHint('↑ ↓ avancer / reculer · ← → tourner');
+    this.showHint('↑ ↓ avancer / reculer · ← → tourner · Maj + ↑ ↓ regarder en haut / en bas');
 
     renderer.setAnimationLoop(() => this.loop());
   }

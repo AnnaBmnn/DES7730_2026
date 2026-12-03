@@ -48,6 +48,7 @@ export default class SceneManager {
   }
 
   update(delta) {
-    this.objects.forEach((object) => object.update(delta));
+    // The camera is passed too, for objects that react to the viewer (gaze).
+    this.objects.forEach((object) => object.update(delta, this.camera));
   }
 }

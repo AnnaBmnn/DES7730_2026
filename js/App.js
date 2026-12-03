@@ -40,20 +40,25 @@ export default class App {
       radius: shape.radius + 0.005,
       height: shape.height,
       position,
-      opacity: 0.7, // video transparency (0 = invisible, 1 = opaque)
+      opacity: 0.95, // video transparency (0 = invisible, 1 = opaque)
+      rows: null,    // grid rows: null = automatic, or a number (e.g. 3)
       overlap: 0.3, // 30 % of each panel is covered by the next one (bigger panels)
-      feather: 0.0, // 20 % of each side fades out → overlapping panels blend
+      feather: 0.2,  // 0 → 0.5: fade on the left/right edges → neighbours blend
+      featherY: 0.2, // 0 → 0.5: fade on the top/bottom edges → rows blend
 
-      // Default animation for every panel: comes closer along its normal and back.
-      // All settings: see PanelAnimation.js. Override per panel in assets.js.
+      // Default animation for every panel. All settings: see PanelAnimation.js.
+      // Override per panel in assets.js.
       animation: {
-        distance: 10,   // meters toward the viewer
-        duration: 25,     // seconds to go out (and to come back)
-        hold: 0.5,       // seconds paused at each end
+        trigger: 'gaze', // 'gaze' = hidden, appears + comes closer when looked at
+                         // 'loop' = always visible, goes out and back forever
+        distance: 0.8,   // meters toward the viewer
+        duration: 1.5,   // seconds to appear / come closer
+        durationOut: 1,  // seconds to hide / go back
+        linger: 2,       // seconds it stays visible after you stop looking at it
         easing: 'sine',  // linear | sine | easeInOutCubic | easeOutBack | easeOutElastic
-        loop: true,
       },
-      stagger: 0.3, // each panel starts 0.3 s after the previous one (wave)
+      gazeAngle: 15, // degrees from the center of the view to "gaze" a panel
+      stagger: 0.3,  // loop mode only: each panel starts 0.3 s after the previous one
     });
     this.sceneManager.add(mediaCylinder);
     // this.sceneManager.add(new Sphere({ radius: 0.3, color: 0xff5a5f, position }));

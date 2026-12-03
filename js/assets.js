@@ -1,27 +1,62 @@
 /**
  * List of media shown around the cylinder — one panel per entry.
  * Videos: .mp4 .webm .mov .m4v   Images: .jpg .jpeg .png .webp .gif
- * Add or remove lines here; the panels are spread evenly around the cylinder.
+ * Add, remove or reorder lines here; panels are placed around the cylinder in this order.
  *
+ * File names: YYYY-MM-DD_place_NN (date the media was taken).
  * Optimized files (originals are kept in assets/originals/, not used by the app):
- *   images → JPEG 1080×1440, quality 80
- *   videos → MP4 H.264 720×1280, CRF 28, no audio, faststart
+ *   images → JPEG, longest side 1440 px, quality 80
+ *   videos → MP4 H.264, max 720×1280, CRF 28, HDR converted to SDR, no audio, faststart
  *
  * Each entry is a path, or an object to tweak that panel's animation:
- *   { src: 'assets/img/1.jpg', animation: { distance: 1, duration: 3, easing: 'easeOutBack' } }
- *   { src: 'assets/img/2.jpg', animation: { enabled: false } }   // no animation
+ *   { src: 'assets/img/2019-03-02.jpg', animation: { distance: 1, duration: 3, easing: 'easeOutBack' } }
+ *   { src: 'assets/img/2019-03-30.jpg', animation: { enabled: false } }   // no animation
  * Settings not given here use the defaults from App.js → buildScene().
  */
 export const PANEL_SOURCES = [
-  { src: 'assets/video/sun_2.mp4', animation: { distance: 0.8, easing: 'easeOutBack' } },
-  'assets/img/1.jpg',
-  'assets/video/1.mp4',
-  'assets/img/2.jpg',
-  'assets/video/2.mp4',
-  'assets/img/3.jpg',
-  'assets/video/3.mp4',
-  'assets/img/4.jpg',
-  'assets/video/sun.mp4',
-  'assets/img/5.jpg',
-  'assets/img/6.jpg',
+  // 2018 – 2022
+  'assets/video/2018-10-23.mp4',
+  'assets/img/2019-03-02.jpg',
+  'assets/img/2019-03-30.jpg',
+  'assets/img/2019-04-18.jpg',
+  'assets/video/2019-12-10.mp4',
+  'assets/img/2020-06-28.jpg',
+  'assets/img/2020-09-04.jpg',
+  'assets/img/2022-02-05.jpg',
+  'assets/video/2022-09-18.mp4',
+
+  // 2025 — Gaspésie / Côte-Nord
+  'assets/video/2025-05-29_ste-flavie_01.mp4',
+  'assets/video/2025-05-29_ste-flavie_02.mp4',
+  'assets/video/2025-05-30_cap-au-renard.mp4',
+  'assets/img/2025-05-30_ste-anne-des-monts.jpg',
+  'assets/video/2025-06-01_rimouski-neigette_01.mp4',
+  'assets/video/2025-06-01_rimouski-neigette_02.mp4', // landscape
+  'assets/img/2025-06-01_rimouski-neigette.jpg',
+  'assets/img/2025-08-08_baie-saint-paul-les-escoumins.jpg',
+  'assets/video/2025-08-08_quebec-boischatel.mp4',
+  'assets/video/2025-08-09_tadoussac-les-escoumins.mp4',
+  'assets/img/2025-08-09_tadoussac-les-escoumins_01.jpg',
+  'assets/img/2025-08-09_tadoussac-les-escoumins_02.jpg',
+  'assets/video/2025-08-10_tadoussac-st-simeon_01.mp4',
+  'assets/video/2025-08-10_tadoussac-st-simeon_02.mp4',
+  'assets/video/2025-08-10_tadoussac-st-simeon_03.mp4',
+  'assets/video/2025-08-10_tadoussac-st-simeon_04.mp4',
+  'assets/video/2025-08-10_tadoussac-st-simeon_05.mp4',
+  'assets/video/2025-08-10_tadoussac-st-simeon_06.mp4',
+
+  // 2025 — Sicily
+  'assets/video/2025-08-22_catane.mp4',
+  'assets/video/2025-08-23_noto.mp4',
+  'assets/img/2025-08-29_01.jpg', // landscape
+  'assets/img/2025-08-29_02.jpg', // square
+  'assets/video/2025-09-01_etna.mp4',
+
+  // 2025 – December
+  'assets/img/2025-12-26.jpg',
+  'assets/video/2025-12-26.mp4',
+
+  // Undated
+  'assets/video/sun_01.mp4',
+  { src: 'assets/video/sun_02.mp4', animation: { distance: 0.8, easing: 'easeOutBack' } },
 ];
