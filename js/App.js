@@ -41,10 +41,20 @@ export default class App {
       height: shape.height,
       position,
       opacity: 0.95, // video transparency (0 = invisible, 1 = opaque)
-      rows: null,    // grid rows: null = automatic, or a number (e.g. 3)
+      rows: 3,       // grid rows: null = automatic, or a number
+      maxWidth: 1.2, // meters: wider images/videos are scaled down (ratio kept)
       overlap: 0.3, // 30 % of each panel is covered by the next one (bigger panels)
       feather: 0.2,  // 0 → 0.5: fade on the left/right edges → neighbours blend
       featherY: 0.2, // 0 → 0.5: fade on the top/bottom edges → rows blend
+
+      // Trail left behind when a panel moves. All settings: see PanelTrail.js.
+      // Override per panel in assets.js, e.g. { src: '…', trail: { enabled: false } }.
+      trail: {
+        enabled: true,
+        count: 5,       // number of ghost copies
+        spacing: 0.06,  // seconds between ghosts (bigger = longer trail)
+        opacity: 0.5,   // first ghost opacity, relative to the image
+      },
 
       // Default animation for every panel. All settings: see PanelAnimation.js.
       // Override per panel in assets.js.

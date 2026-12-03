@@ -5,26 +5,29 @@ import GazeDetector from './GazeDetector.js';
 /**
  * MediaCylinder — media panels laid out on a grid that covers the whole cylinder.
  *
- * Layout (like a "justified" photo gallery wrapped around the cylinder):
+ * Layout:
  *   - media are split into rows, in list order
- *   - every media keeps its own ratio (no crop, no stretch)
- *   - each row's height is computed so its panels fill the full circumference
- *   - rows are stacked to fill the cylinder height (they overlap a bit
- *     vertically when needed, and blend thanks to the feathered edges)
+ *   - rows share the cylinder height exactly (overlapping vertically by `overlap`)
+ *   - every media keeps its own ratio (no crop, no stretch), width capped at maxWidth
+ *   - in each row, panels are spread evenly all around the circumference:
+ *     the horizontal overlap adapts per row so the row closes perfectly
+ *   - automatic row count: the one whose horizontal overlap is closest to `overlap`
  */
 export default class MediaCylinder {
   constructor({
     sources = [],
     radius = 0.4,
     height = 1.6, // cylinder height to cover, in meters
-    position = { x: 0, y: 0, z: 0 },
+    position = { x: 0, y: 0.5, z: 0 },
     rows = null, // number of rows; null = automatic (best fit for the cylinder)
-    gap = 0.02, // space between panels, in meters (ignored when overlap > 0)
-    overlap = 0, // 0 → 0.9: part of each panel's width covered by the next one
+    maxWidth = Infinity, // meters: wider media are scaled down (ratio kept)
+    overlap = 0, // 0 → 0.9: target part of each panel covered by its neighbours
+                 // (vertical: exact; horizontal: adapts per row to close the circle)
     feather = 0, // 0 → 0.5: part of each panel's width that fades out (left + right)
     featherY = null, // 0 → 0.5: same for top + bottom (null = same as feather)
     opacity = 0.1, // panels transparency: 0 = invisible, 1 = opaque
     animation = {}, // default animation for every panel (see PanelAnimation.js)
+    trail = {}, // default trail for every panel (see PanelTrail.js)
     stagger = 0, // extra delay added per panel (s) → wave effect around the cylinder
     gazeAngle = 15, // degrees: how close to the center of the view a panel must be
   } = {}) {
@@ -32,8 +35,8 @@ export default class MediaCylinder {
     this.radius = radius;
     this.height = height;
     this.rows = rows;
+    this.maxWidth = maxWidth;
     this.overlap = Math.min(Math.max(overlap, 0), 0.9);
-    this.gap = this.overlap > 0 ? 0 : gap;
 
     this.group = new THREE.Group();
     this.group.position.set(position.x, position.y, position.z);
@@ -51,9 +54,10 @@ export default class MediaCylinder {
         featherY: featherY ?? feather,
         // Per-panel settings override the defaults.
         animation: { ...animation, delay: (animation.delay || 0) + i * stagger, ...item.animation },
+        trail: { ...trail, ...item.trail },
       });
     });
-    this.panels.forEach((panel) => this.group.add(panel.mesh));
+    this.panels.forEach((panel) => this.group.add(...panel.meshes));
 
     this.layout();
   }
@@ -74,63 +78,88 @@ export default class MediaCylinder {
     if (items.length === 0) return;
 
     const circumference = 2 * Math.PI * this.radius;
-    // With overlap, each panel only "uses" (1 - overlap) of its width.
-    const step = 1 - this.overlap;
+    const grid = this.buildGrid(items, circumference);
 
-    const rows = this.splitIntoRows(items, circumference, step);
+    // Rows from top to bottom, each overlapping the previous by `overlap`.
+    const h = grid.rowHeight;
+    let y = this.height / 2 - h / 2; // vertical center of the first row
 
-    // Height of each row so that its panels fill the whole circumference:
-    //   Σ (aspect × h × step + gap) = circumference
-    rows.forEach((row) => {
-      const rowAspect = row.items.reduce((sum, item) => sum + item.aspect, 0);
-      const free = circumference - row.items.length * this.gap;
-      row.height = free / (rowAspect * step);
-    });
-
-    // Stack rows to fill the cylinder height exactly.
-    // seam > 0: rows overlap vertically by that much; seam < 0: gap between rows.
-    const total = rows.reduce((sum, row) => sum + row.height, 0);
-    const seam = rows.length > 1 ? (total - this.height) / (rows.length - 1) : 0;
-    let top = rows.length > 1 ? this.height / 2 : rows[0].height / 2;
-
-    rows.forEach((row) => {
-      const h = row.height;
-      const y = top - h / 2; // vertical center of the row (cylinder center = 0)
-
-      // Place panels side by side around the cylinder, first one centered in front.
-      let angle = -(row.items[0].aspect * h) / 2 / this.radius;
-      row.items.forEach(({ panel, aspect }) => {
-        const width = aspect * h;
+    grid.rows.forEach((row) => {
+      // Spread panels evenly: each one advances by width × row.step.
+      // step < 1 → panels overlap, step > 1 → small gaps; the row always closes.
+      let angle = -row.widths[0] / 2 / this.radius; // first panel centered in front
+      row.items.forEach(({ panel, aspect }, i) => {
+        const width = row.widths[i];
         const middle = angle + width / 2 / this.radius;
-        panel.build({ width, height: h, angle: middle, y });
-        angle += (width * step + this.gap) / this.radius;
+        // Capped panels are shorter than the row (ratio kept), centered vertically.
+        panel.build({ width, height: width / aspect, angle: middle, y });
+        angle += (width * row.step) / this.radius;
       });
 
-      top -= h - seam;
+      y -= h * (1 - this.overlap);
     });
 
-    this.rowCount = rows.length;
+    this.rowCount = grid.rows.length;
+    this.rowHeight = h;
+  }
+
+  /** Width of a panel in a row of height h, capped at maxWidth. */
+  panelWidth(aspect, h) {
+    return Math.min(aspect * h, this.maxWidth);
+  }
+
+  /**
+   * Build the grid for a given number of rows (or the best one when rows = null):
+   *   rowHeight = height of every row, so the rows cover the cylinder height exactly:
+   *     h × (count − (count − 1) × overlap) = cylinder height
+   *   row.widths = each panel's width (ratio kept, capped at maxWidth)
+   *   row.step   = how far each panel advances, as a fraction of its width,
+   *                so the row exactly closes around the circumference
+   */
+  buildGrid(items, circumference) {
+    const make = (count) => {
+      const rowHeight = this.height / (count - (count - 1) * this.overlap);
+      const rows = this.splitIntoRows(items, count, rowHeight).map((row) => {
+        const widths = row.items.map((item) => this.panelWidth(item.aspect, rowHeight));
+        const total = widths.reduce((sum, w) => sum + w, 0);
+        return { ...row, widths, step: circumference / total };
+      });
+      return { rowHeight, rows };
+    };
+
+    if (this.rows) return make(Math.min(items.length, this.rows));
+
+    // Automatic: the row count whose actual horizontal overlap (1 − step)
+    // is closest to the wanted `overlap`, on average over the rows.
+    let best = null;
+    let bestError = Infinity;
+    for (let count = 1; count <= Math.min(items.length, 12); count++) {
+      const grid = make(count);
+      const actual = grid.rows.reduce((sum, row) => sum + (1 - row.step), 0) / grid.rows.length;
+      const error = Math.abs(actual - this.overlap);
+      if (error < bestError) {
+        bestError = error;
+        best = grid;
+      }
+    }
+    return best;
   }
 
   /**
    * Split items (in order) into rows with roughly the same total width.
-   * Automatic row count: the one that makes the grid about as tall as the cylinder.
+   * Uses the real panel widths (capped at maxWidth) so every row is equally full.
    */
-  splitIntoRows(items, circumference, step) {
-    const totalAspect = items.reduce((sum, item) => sum + item.aspect, 0);
-
-    // rows ≈ √(height × step × Σaspect / circumference)
-    const auto = Math.round(Math.sqrt((this.height * step * totalAspect) / circumference));
-    const count = Math.min(items.length, Math.max(1, this.rows ?? auto));
-    const target = totalAspect / count;
+  splitIntoRows(items, count, rowHeight) {
+    const widths = items.map((item) => this.panelWidth(item.aspect, rowHeight));
+    const target = widths.reduce((sum, w) => sum + w, 0) / count;
 
     const rows = Array.from({ length: count }, () => ({ items: [] }));
     let before = 0;
-    items.forEach((item) => {
+    items.forEach((item, i) => {
       // Row chosen by where the middle of the item falls in the sequence.
-      const index = Math.min(count - 1, Math.floor((before + item.aspect / 2) / target));
+      const index = Math.min(count - 1, Math.floor((before + widths[i] / 2) / target));
       rows[index].items.push(item);
-      before += item.aspect;
+      before += widths[i];
     });
 
     return rows.filter((row) => row.items.length > 0);

@@ -57,6 +57,16 @@ export const PANEL_SOURCES = [
   'assets/video/2025-12-26.mp4',
 
   // Undated
+  'assets/img/dunes_01.jpg',
+  'assets/video/mountains_01.mp4',
+  'assets/img/dunes_02.jpg',
+  'assets/img/waterfall_01.jpg',
+  'assets/video/stream_01.mp4',
+  'assets/img/dunes_03.jpg',
+  'assets/img/village_01.jpg',
+  'assets/img/lagoon_01.jpg',
+  'assets/video/volcano_01.mp4',
+  'assets/img/dunes_04.jpg',
   'assets/video/sun_01.mp4',
   { src: 'assets/video/sun_02.mp4', animation: { distance: 0.8, easing: 'easeOutBack' } },
 ];

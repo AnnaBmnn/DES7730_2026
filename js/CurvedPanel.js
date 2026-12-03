@@ -4,9 +4,10 @@
  * once every media's proportions are known.
  */
 import PanelAnimation from './PanelAnimation.js';
+import PanelTrail from './PanelTrail.js';
 
 export default class CurvedPanel {
-  constructor({ media, radius, opacity = 0.95, feather = 0, featherY = feather, animation = {} }) {
+  constructor({ media, radius, opacity = 0.95, feather = 0, featherY = feather, animation = {}, trail = {} }) {
     this.media = media;
     this.radius = radius;
     this.animation = new PanelAnimation(animation);
@@ -26,10 +27,19 @@ export default class CurvedPanel {
       alphaMap: feather > 0 || featherY > 0 ? CurvedPanel.featherTexture(feather, featherY) : null,
       // false = overlapping panels blend together instead of hiding each other.
       depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
 
     // Empty geometry until MediaCylinder calls build().
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+
+    // Fading copies left behind when the panel moves (see PanelTrail.js).
+    this.trail = new PanelTrail(this.mesh, trail);
+  }
+
+  /** The panel mesh + its trail ghosts, to add to the scene. */
+  get meshes() {
+    return [this.mesh, ...this.trail.ghosts];
   }
 
   /**
@@ -48,6 +58,7 @@ export default class CurvedPanel {
     this.mesh.geometry = geometry;
     this.mesh.rotation.y = angle;
     this.mesh.position.set(0, y, 0);
+    this.trail.setShape(geometry, angle);
 
     // Normal of the panel's middle = from the cylinder axis outward.
     this.normal.set(Math.sin(angle), 0, Math.cos(angle));
@@ -70,6 +81,8 @@ export default class CurvedPanel {
       this.mesh.material.opacity = this.maxOpacity * visibility;
       this.mesh.visible = visibility > 0.001; // skip drawing fully hidden panels
     }
+
+    this.trail.update(delta);
 
     // Videos only play while visible: saves decoding/battery, esp. on phones.
     if (this.media.isVideo) {
