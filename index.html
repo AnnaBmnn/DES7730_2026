@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Sphère AR – 8th Wall</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Three.js (global build, required by XR8.Threejs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- 8th Wall engine (self-hosted binary, no app key needed) -->
+  <script
+    async
+    crossorigin="anonymous"
+    src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js">
+  </script>
+</head>
+<body>
+  <canvas id="camerafeed"></canvas>
+
+  <div id="loading" class="overlay">
+    <p>Chargement de la réalité augmentée…</p>
+  </div>
+
+  <p id="hint" class="hint hidden">Touchez l'écran pour recentrer la sphère</p>
+
+  <!-- App entry point (ES module) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
