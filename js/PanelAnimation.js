@@ -38,7 +38,8 @@ export default class PanelAnimation {
     durationOut: null,   // seconds to go back (null = same as duration)
     easing: 'sine',      // see EASINGS above
     // gaze mode only:
-    linger: 2,           // seconds it stays visible after the gaze leaves
+    linger: 2,           // seconds it stays visible after the gaze leaves:
+                         // a number, or [min, max] = random each time it appears
     // loop mode only:
     delay: 0,            // seconds before the first movement
     hold: 0.5,           // seconds paused at each end
@@ -69,6 +70,13 @@ export default class PanelAnimation {
     return ease(this.raw);
   }
 
+  /** A number → itself; [min, max] → random value in that range. */
+  static pick(value) {
+    if (!Array.isArray(value)) return value;
+    const [min, max] = value;
+    return min + Math.random() * (max - min);
+  }
+
   /** True when the panel has fully arrived (and not started leaving yet). */
   get isIn() {
     if (!this.enabled) return false;
@@ -86,7 +94,10 @@ export default class PanelAnimation {
 
     switch (this.state) {
       case 'hidden':
-        if (gazed) this.state = 'in';
+        if (gazed) {
+          this.state = 'in';
+          this.lingerFor = PanelAnimation.pick(this.linger); // new random stay each time
+        }
         break;
 
       case 'in': // keeps going even if the gaze leaves
@@ -100,7 +111,7 @@ export default class PanelAnimation {
       case 'shown':
         // Countdown only while not looked at; looking again resets it.
         this.lingerTime = gazed ? 0 : this.lingerTime + delta;
-        if (this.lingerTime >= this.linger) this.state = 'out';
+        if (this.lingerTime >= (this.lingerFor ?? PanelAnimation.pick(this.linger))) this.state = 'out';
         break;
 
       case 'out':

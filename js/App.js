@@ -66,7 +66,8 @@ export default class App {
         distance: 0.8,   // meters toward the viewer
         duration: 1.5,   // seconds to appear / come closer
         durationOut: 1,  // seconds to hide / go back
-        linger: 2,       // seconds it stays visible after you stop looking at it
+        linger: [4, 8],  // seconds it stays after you stop looking at it:
+                         // a number, or [min, max] = random for each image, each time
         easing: 'sine',  // linear | sine | easeInOutCubic | easeOutBack | easeOutElastic
       },
       gazeAngle: 15, // degrees from the center of the view to "gaze" a panel
