@@ -26,6 +26,8 @@ export default class MediaCylinder {
     feather = 0, // 0 → 0.5: part of each panel's width that fades out (left + right)
     featherY = null, // 0 → 0.5: same for top + bottom (null = same as feather)
     opacity = 0.1, // panels transparency: 0 = invisible, 1 = opaque
+    blending = 'additive', // 'additive' | 'normal' — while entering / leaving
+    blendingIn = 'normal', // 'additive' | 'normal' — once fully arrived
     animation = {}, // default animation for every panel (see PanelAnimation.js)
     trail = {}, // default trail for every panel (see PanelTrail.js)
     stagger = 0, // extra delay added per panel (s) → wave effect around the cylinder
@@ -52,6 +54,8 @@ export default class MediaCylinder {
         opacity,
         feather,
         featherY: featherY ?? feather,
+        blending,
+        blendingIn,
         // Per-panel settings override the defaults.
         animation: { ...animation, delay: (animation.delay || 0) + i * stagger, ...item.animation },
         trail: { ...trail, ...item.trail },

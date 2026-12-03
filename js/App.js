@@ -46,6 +46,8 @@ export default class App {
       overlap: 0.3, // 30 % of each panel is covered by the next one (bigger panels)
       feather: 0.2,  // 0 → 0.5: fade on the left/right edges → neighbours blend
       featherY: 0.2, // 0 → 0.5: fade on the top/bottom edges → rows blend
+      blending: 'additive', // 'additive' | 'normal' — while entering / leaving
+      blendingIn: 'normal', // 'additive' | 'normal' — once the image is fully in
 
       // Trail left behind when a panel moves. All settings: see PanelTrail.js.
       // Override per panel in assets.js, e.g. { src: '…', trail: { enabled: false } }.

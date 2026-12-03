@@ -6,10 +6,27 @@
 import PanelAnimation from './PanelAnimation.js';
 import PanelTrail from './PanelTrail.js';
 
+const BLENDINGS = {
+  normal: THREE.NormalBlending,
+  additive: THREE.AdditiveBlending,
+};
+
 export default class CurvedPanel {
-  constructor({ media, radius, opacity = 0.95, feather = 0, featherY = feather, animation = {}, trail = {} }) {
+  constructor({
+    media,
+    radius,
+    opacity = 0.95,
+    feather = 0,
+    featherY = feather,
+    blending = 'additive',   // while entering / leaving
+    blendingIn = 'normal',   // once fully arrived ("in")
+    animation = {},
+    trail = {},
+  }) {
     this.media = media;
     this.radius = radius;
+    this.blending = BLENDINGS[blending] ?? THREE.AdditiveBlending;
+    this.blendingIn = BLENDINGS[blendingIn] ?? THREE.NormalBlending;
     this.animation = new PanelAnimation(animation);
     this.normal = new THREE.Vector3(0, 0, 1); // direction the panel faces
     this.built = false;
@@ -27,7 +44,7 @@ export default class CurvedPanel {
       alphaMap: feather > 0 || featherY > 0 ? CurvedPanel.featherTexture(feather, featherY) : null,
       // false = overlapping panels blend together instead of hiding each other.
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: this.blending, // switched to blendingIn once the panel is in (see update)
     });
 
     // Empty geometry until MediaCylinder calls build().
@@ -81,6 +98,9 @@ export default class CurvedPanel {
       this.mesh.material.opacity = this.maxOpacity * visibility;
       this.mesh.visible = visibility > 0.001; // skip drawing fully hidden panels
     }
+
+    // Fully arrived → blendingIn (normal); entering / leaving → blending (additive).
+    this.mesh.material.blending = this.animation.isIn ? this.blendingIn : this.blending;
 
     this.trail.update(delta);
 

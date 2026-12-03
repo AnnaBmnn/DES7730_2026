@@ -65,7 +65,14 @@ export default class PanelAnimation {
   update(delta, gazed = false) {
     if (!this.enabled) return 0;
     const ease = EASINGS[this.easing] || EASINGS.sine;
-    return ease(this.trigger === 'gaze' ? this.updateGaze(delta, gazed) : this.updateLoop(delta));
+    this.raw = this.trigger === 'gaze' ? this.updateGaze(delta, gazed) : this.updateLoop(delta);
+    return ease(this.raw);
+  }
+
+  /** True when the panel has fully arrived (and not started leaving yet). */
+  get isIn() {
+    if (!this.enabled) return false;
+    return this.trigger === 'gaze' ? this.state === 'shown' : this.raw >= 1;
   }
 
   /**

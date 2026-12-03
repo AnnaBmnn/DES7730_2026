@@ -67,6 +67,24 @@ export const PANEL_SOURCES = [
   'assets/img/lagoon_01.jpg',
   'assets/video/volcano_01.mp4',
   'assets/img/dunes_04.jpg',
+  'assets/img/dunes_05.jpg',
   'assets/video/sun_01.mp4',
   { src: 'assets/video/sun_02.mp4', animation: { distance: 0.8, easing: 'easeOutBack' } },
+
+  // Animals
+  'assets/img/buffalo_01.jpg',
+  'assets/img/wild-boars_01.jpg',
+  'assets/img/mountain-meadow_01.jpg',
+  'assets/img/cows_01.jpg',
+  'assets/img/chipmunk_01.jpg',
+  'assets/img/geese_01.jpg',
+  'assets/img/whales_01.jpg', // square
+  'assets/img/cows_02.jpg',
+  'assets/img/deer_01.jpg',
+  'assets/img/parakeets_01.jpg',
+  'assets/img/monkeys_01.jpg',
+  'assets/img/koi_01.jpg',
+  'assets/img/squirrel_01.jpg',
+  'assets/img/shorebirds_01.jpg',
+  'assets/img/raccoons_01.jpg',
 ];

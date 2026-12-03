@@ -10,7 +10,9 @@ export default class Shape {
     height = 4,
     color = 0x4f8cff,
     opacity = 0.0, // 0 = invisible, 1 = opaque
-    position = { x: 0, y: 1, z: 0 },
+    // y = center of the cylinder. height / 2 → its bottom rests on the floor (y = 0),
+    // so the bottom row of images is fully above ground.
+    position = { x: 0, y: height / 2, z: 0 },
   } = {}) {
     this.radius = Math.max(radiusTop, radiusBottom);
     this.height = height;
