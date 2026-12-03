@@ -62,21 +62,14 @@ export default class ARApp extends App {
       facing: camera.quaternion,
     });
 
-    this.canvas.addEventListener('touchstart', (e) => this.onTouch(e), true);
-
+    // Touching the screen now draws (see PointerInput / GazeGallery),
+    // so it no longer recenters the scene.
     this.hideLoading();
-    this.showHint("Touchez l'écran pour recentrer la scène");
+    this.showHint("Gardez le doigt sur l'écran et regardez autour de vous pour dessiner");
   }
 
   onUpdate() {
     this.sceneManager.update(this.clock.getDelta());
-  }
-
-  /** Tap with one finger to recenter the scene in front of the camera. */
-  onTouch(event) {
-    if (event.touches.length === 1) {
-      XR8.XrController.recenter();
-    }
   }
 
   onError(error) {

@@ -1,5 +1,6 @@
 import SceneManager from './SceneManager.js';
 import GazeGallery from './GazeGallery.js';
+import PointerInput from './PointerInput.js';
 import { PANEL_SOURCES } from './assets.js';
 // Previous layout (images on a cylinder): MediaCylinder.js + Shape.js
 // import Sphere from './Sphere.js';
@@ -27,9 +28,12 @@ export default class App {
 
   /** Scene content — identical on mobile and desktop (world space, meters). */
   buildScene() {
-    // Media from assets.js appear in front of where you look, facing you.
+    // Media from assets.js appear in front of where you look, facing you,
+    // only while you press (mouse held on desktop, finger on the screen on mobile).
+    this.input = new PointerInput(this.canvas);
     const gallery = new GazeGallery({
       sources: PANEL_SOURCES,
+      input: this.input, // remove this line to draw all the time
       distance: 2.5, // meters in front of you where an image appears
       spread: 0.4,   // meters of random offset around the gaze point
       height: 1.2,   // image height, in meters

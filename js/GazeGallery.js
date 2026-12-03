@@ -5,7 +5,8 @@ import GazeDetector from './GazeDetector.js';
 /**
  * GazeGallery — media appear in front of where you look, facing you.
  *
- * Every `revealEvery` seconds, the next hidden media is placed `distance`
+ * While you press (`input.pressed`: mouse held / finger on the screen),
+ * every `revealEvery` seconds the next hidden media is placed `distance`
  * meters in front of your gaze (with a small random offset), then:
  *   appears + comes toward you → stays (`linger`, longer while you look at it)
  *   → goes back + disappears.
@@ -20,6 +21,7 @@ export default class GazeGallery {
     maxWidth = 1.2,      // meters: wider media are scaled down (ratio kept)
     order = 'random',    // 'random' | 'list': which media comes next
     revealEvery = 2,     // seconds between two images
+    input = null,        // { pressed } (PointerInput): draw only while pressed; null = always
     gazeAngle = 15,      // degrees: looking at a visible image keeps it longer
     opacity = 0.95,
     feather = 0,
@@ -34,6 +36,8 @@ export default class GazeGallery {
     this.order = order;
     this.revealEvery = revealEvery;
     this.revealTimer = revealEvery; // first image appears right away
+    this.input = input;
+    this.wasPressed = false;
     this.nextIndex = 0;
     this.gazeDetector = new GazeDetector({ maxAngle: gazeAngle });
 
@@ -77,9 +81,15 @@ export default class GazeGallery {
     // The image you look at stays longer (resets its linger countdown).
     const gazed = this.gazeDetector.find(this.panels, camera);
 
-    // Every `revealEvery` seconds: a new image in front of your gaze.
+    // Draw only while pressing (mouse held / finger down). Pressing again
+    // makes the first image appear immediately.
+    const drawing = this.input ? this.input.pressed : true;
+    if (drawing && !this.wasPressed) this.revealTimer = this.revealEvery;
+    this.wasPressed = drawing;
+
+    // While drawing, every `revealEvery` seconds: a new image in front of your gaze.
     this.revealTimer += delta;
-    if (this.revealTimer >= this.revealEvery) {
+    if (drawing && this.revealTimer >= this.revealEvery) {
       const panel = this.nextPanel();
       if (panel) {
         this.spawn(panel, camera);
