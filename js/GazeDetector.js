@@ -20,9 +20,10 @@ export default class GazeDetector {
 
   /**
    * Returns the gazed panel, or null.
+   * filter (optional): only consider panels for which filter(panel) is true.
    * Assumes the camera is inside the cylinder (MediaCylinder checks it).
    */
-  find(panels, camera) {
+  find(panels, camera, filter = null) {
     camera.getWorldPosition(this.cameraPosition);
     camera.getWorldDirection(this.cameraForward);
 
@@ -30,7 +31,7 @@ export default class GazeDetector {
     let bestAngle = this.maxAngle;
 
     for (const panel of panels) {
-      if (!panel.built) continue;
+      if (!panel.built || (filter && !filter(panel))) continue;
 
       panel.getWorldCenter(this.center, this.normal);
       this.toPanel.subVectors(this.center, this.cameraPosition);

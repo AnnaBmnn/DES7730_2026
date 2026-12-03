@@ -21,7 +21,8 @@ export const EASINGS = {
  * PanelAnimation — drives how far a panel moves along its normal
  * (toward the viewer) and, in gaze mode, how visible it is.
  *
- * trigger: 'gaze'  → hidden by default. Once looked at:
+ * trigger: 'gaze'  → hidden by default. Once revealed (reveal(), called by
+ *                    MediaCylinder every `revealEvery` seconds where you look):
  *                    in (duration, finishes even if the gaze leaves)
  *                    → stays while gazed, then `linger` seconds after the gaze left
  *                    → out (durationOut): goes back and hides.
@@ -70,6 +71,18 @@ export default class PanelAnimation {
     return ease(this.raw);
   }
 
+  /** Can this panel be revealed now (hidden, or on its way out)? */
+  get canReveal() {
+    return this.hiddenByDefault && (this.state === 'hidden' || this.state === 'out');
+  }
+
+  /** Start appearing (gaze mode). Called by MediaCylinder on its reveal beat. */
+  reveal() {
+    if (!this.canReveal) return;
+    this.state = 'in';
+    this.lingerFor = PanelAnimation.pick(this.linger); // new random stay each time
+  }
+
   /** A number → itself; [min, max] → random value in that range. */
   static pick(value) {
     if (!Array.isArray(value)) return value;
@@ -85,19 +98,16 @@ export default class PanelAnimation {
 
   /**
    * Gaze state machine:
-   *   hidden ──gazed──▶ in ──progress = 1──▶ shown ──linger s without gaze──▶ out ──▶ hidden
-   *                      ▲                                                     │
-   *                      └──────────────────── gazed again ────────────────────┘
+   *   hidden ──reveal()──▶ in ──progress = 1──▶ shown ──linger s without gaze──▶ out ──▶ hidden
+   *                         ▲                                                     │
+   *                         └──────────── gazed again / reveal() ─────────────────┘
    */
   updateGaze(delta, gazed) {
     const outTime = this.durationOut ?? this.duration;
 
     switch (this.state) {
       case 'hidden':
-        if (gazed) {
-          this.state = 'in';
-          this.lingerFor = PanelAnimation.pick(this.linger); // new random stay each time
-        }
+        // Waits for reveal() (MediaCylinder's beat), not just for the gaze.
         break;
 
       case 'in': // keeps going even if the gaze leaves

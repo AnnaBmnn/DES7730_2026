@@ -1,7 +1,7 @@
 import SceneManager from './SceneManager.js';
-import Shape from './Shape.js';
-import MediaCylinder from './MediaCylinder.js';
+import GazeGallery from './GazeGallery.js';
 import { PANEL_SOURCES } from './assets.js';
+// Previous layout (images on a cylinder): MediaCylinder.js + Shape.js
 // import Sphere from './Sphere.js';
 
 /**
@@ -27,25 +27,17 @@ export default class App {
 
   /** Scene content — identical on mobile and desktop (world space, meters). */
   buildScene() {
-    // Size and position of the cylinder: defaults in Shape.js
-    // (or override here, e.g. new Shape({ position: { x: 0, y: 1, z: -3 } })).
-    const shape = new Shape({ color: 0xfffa5f });
-    this.sceneManager.add(shape);
-
-    // All media from assets.js, around the cylinder (same center as the shape).
-    const position = shape.basePosition;
-    const mediaCylinder = new MediaCylinder({
+    // Media from assets.js appear in front of where you look, facing you.
+    const gallery = new GazeGallery({
       sources: PANEL_SOURCES,
-      // Slightly larger radius than the cylinder to avoid flickering (z-fighting).
-      radius: shape.radius + 0.005,
-      height: shape.height,
-      position,
-      opacity: 0.95, // video transparency (0 = invisible, 1 = opaque)
-      rows: 3,       // grid rows: null = automatic, or a number
+      distance: 2.5, // meters in front of you where an image appears
+      spread: 0.4,   // meters of random offset around the gaze point
+      height: 1.2,   // image height, in meters
       maxWidth: 1.2, // meters: wider images/videos are scaled down (ratio kept)
-      overlap: 0.3, // 30 % of each panel is covered by the next one (bigger panels)
-      feather: 0.2,  // 0 → 0.5: fade on the left/right edges → neighbours blend
-      featherY: 0.2, // 0 → 0.5: fade on the top/bottom edges → rows blend
+      order: 'random', // 'random' | 'list' (order of assets.js)
+      opacity: 0.95, // 0 = invisible, 1 = opaque
+      feather: 0.2,  // 0 → 0.5: fade on the left/right edges
+      featherY: 0.2, // 0 → 0.5: fade on the top/bottom edges
       blending: 'additive', // 'additive' | 'normal' — while entering / leaving
       blendingIn: 'normal', // 'additive' | 'normal' — once the image is fully in
 
@@ -61,20 +53,18 @@ export default class App {
       // Default animation for every panel. All settings: see PanelAnimation.js.
       // Override per panel in assets.js.
       animation: {
-        trigger: 'gaze', // 'gaze' = hidden, appears + comes closer when looked at
-                         // 'loop' = always visible, goes out and back forever
-        distance: 0.8,   // meters toward the viewer
+        distance: 0.8,   // meters it comes toward you
         duration: 1.5,   // seconds to appear / come closer
         durationOut: 1,  // seconds to hide / go back
         linger: [4, 8],  // seconds it stays after you stop looking at it:
                          // a number, or [min, max] = random for each image, each time
         easing: 'sine',  // linear | sine | easeInOutCubic | easeOutBack | easeOutElastic
       },
-      gazeAngle: 15, // degrees from the center of the view to "gaze" a panel
-      stagger: 0.3,  // loop mode only: each panel starts 0.3 s after the previous one
+      gazeAngle: 15, // degrees: looking at a visible image keeps it longer
+      revealEvery: 0.2, // seconds: one new image appears where you look, every 2 s
+                      // (with linger, the images left behind form a trail following your gaze)
     });
-    this.sceneManager.add(mediaCylinder);
-    // this.sceneManager.add(new Sphere({ radius: 0.3, color: 0xff5a5f, position }));
+    this.sceneManager.add(gallery);
   }
 
   /** Each subclass implements its own start(). */

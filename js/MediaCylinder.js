@@ -32,8 +32,11 @@ export default class MediaCylinder {
     trail = {}, // default trail for every panel (see PanelTrail.js)
     stagger = 0, // extra delay added per panel (s) → wave effect around the cylinder
     gazeAngle = 15, // degrees: how close to the center of the view a panel must be
+    revealEvery = 2, // seconds between two images appearing where you look
   } = {}) {
     this.gazeDetector = new GazeDetector({ maxAngle: gazeAngle });
+    this.revealEvery = revealEvery;
+    this.revealTimer = revealEvery; // first image appears as soon as you look
     this.radius = radius;
     this.height = height;
     this.rows = rows;
@@ -174,11 +177,27 @@ export default class MediaCylinder {
     parent.add(this.group);
   }
 
-  /** Called every frame: find the gazed panel, then animate each panel. */
+  /**
+   * Called every frame:
+   *   1. find the panel you look at (keeps a visible panel from leaving)
+   *   2. every `revealEvery` seconds, reveal the hidden panel closest to your gaze
+   *      → the revealed panels linger, then leave: a trail following your gaze
+   *   3. animate each panel
+   */
   update(delta, camera) {
     // Gaze only works from inside the cylinder: outside, everything stays hidden.
     const inside = camera ? this.isInside(camera) : false;
     const gazed = inside ? this.gazeDetector.find(this.panels, camera) : null;
+
+    this.revealTimer += delta;
+    if (inside && this.revealTimer >= this.revealEvery) {
+      const next = this.gazeDetector.find(this.panels, camera, (p) => p.animation.canReveal);
+      if (next) {
+        next.animation.reveal();
+        this.revealTimer = 0; // next reveal in `revealEvery` seconds
+      }
+      // No hidden panel where you look: reveal as soon as there is one.
+    }
 
     this.panels.forEach((panel) => {
       panel.gazed = panel === gazed;

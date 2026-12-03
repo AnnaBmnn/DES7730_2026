@@ -32,11 +32,18 @@ export default class PanelTrail {
     }
   }
 
-  /** Called after the panel geometry is built (same shape and orientation). */
-  setShape(geometry, rotationY) {
+  /** Called when the panel geometry changes (ghosts use the same shape). */
+  setShape(geometry) {
     this.ghosts.forEach((ghost) => {
       ghost.geometry = geometry;
-      ghost.rotation.y = rotationY;
+    });
+  }
+
+  /** Forget the past positions (e.g. the panel was moved somewhere else). */
+  reset() {
+    this.history.length = 0;
+    this.ghosts.forEach((ghost) => {
+      ghost.visible = false;
     });
   }
 
@@ -44,11 +51,18 @@ export default class PanelTrail {
   update(delta) {
     if (this.ghosts.length === 0) return;
 
-    const { position, material, visible } = this.source;
+    const { position, quaternion, material, visible } = this.source;
     this.time += delta;
 
     // Record the current state, keep only what the trail needs.
-    this.history.unshift({ time: this.time, x: position.x, z: position.z, opacity: material.opacity, visible });
+    this.history.unshift({
+      time: this.time,
+      x: position.x,
+      y: position.y,
+      z: position.z,
+      opacity: material.opacity,
+      visible,
+    });
     const maxAge = (this.count + 1) * this.spacing;
     while (this.history.length > 1 && this.time - this.history[this.history.length - 1].time > maxAge) {
       this.history.pop();
@@ -62,13 +76,14 @@ export default class PanelTrail {
       }
 
       // Fade the ghost when it sits on top of the panel (panel not moving).
-      const distance = Math.hypot(past.x - position.x, past.z - position.z);
+      const distance = Math.hypot(past.x - position.x, past.y - position.y, past.z - position.z);
       const separation = Math.min(1, distance / 0.05);
 
       // Further ghosts = more transparent.
       const falloff = 1 - i / this.count;
 
-      ghost.position.set(past.x, position.y, past.z);
+      ghost.position.set(past.x, past.y, past.z);
+      ghost.quaternion.copy(quaternion); // same orientation as the panel
       ghost.material.opacity = past.opacity * this.opacity * falloff * separation;
       ghost.visible = ghost.material.opacity > 0.001;
     });
