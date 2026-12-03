@@ -27,17 +27,33 @@ export default class App {
 
   /** Scene content — identical on mobile and desktop (world space, meters). */
   buildScene() {
-    const position = { x: 0, y: 0.5, z: -2 };
-    const shape = new Shape({ color: 0xfffa5f, position });
+    // Size and position of the cylinder: defaults in Shape.js
+    // (or override here, e.g. new Shape({ position: { x: 0, y: 1, z: -3 } })).
+    const shape = new Shape({ color: 0xfffa5f });
     this.sceneManager.add(shape);
 
-    // All media from assets.js, spread around the cylinder (same center).
+    // All media from assets.js, around the cylinder (same center as the shape).
+    const position = shape.basePosition;
     const mediaCylinder = new MediaCylinder({
       sources: PANEL_SOURCES,
       // Slightly larger radius than the cylinder to avoid flickering (z-fighting).
       radius: shape.radius + 0.005,
       height: shape.height,
       position,
+      opacity: 0.7, // video transparency (0 = invisible, 1 = opaque)
+      overlap: 0.3, // 30 % of each panel is covered by the next one (bigger panels)
+      feather: 0.0, // 20 % of each side fades out → overlapping panels blend
+
+      // Default animation for every panel: comes closer along its normal and back.
+      // All settings: see PanelAnimation.js. Override per panel in assets.js.
+      animation: {
+        distance: 10,   // meters toward the viewer
+        duration: 25,     // seconds to go out (and to come back)
+        hold: 0.5,       // seconds paused at each end
+        easing: 'sine',  // linear | sine | easeInOutCubic | easeOutBack | easeOutElastic
+        loop: true,
+      },
+      stagger: 0.3, // each panel starts 0.3 s after the previous one (wave)
     });
     this.sceneManager.add(mediaCylinder);
     // this.sceneManager.add(new Sphere({ radius: 0.3, color: 0xff5a5f, position }));

@@ -5,12 +5,12 @@
  */
 export default class Shape {
   constructor({
-    radiusTop = 1.4,
-    radiusBottom = 1.4,
-    height = 1.6,
+    radiusTop = 3,
+    radiusBottom = 3,
+    height = 4,
     color = 0x4f8cff,
     opacity = 0.0, // 0 = invisible, 1 = opaque
-    position = { x: 0, y: 0.5, z: -2 },
+    position = { x: 0, y: 1, z: 0 },
   } = {}) {
     this.radius = Math.max(radiusTop, radiusBottom);
     this.height = height;
