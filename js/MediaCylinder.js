@@ -23,7 +23,7 @@ export default class MediaCylinder {
     overlap = 0, // 0 → 0.9: part of each panel's width covered by the next one
     feather = 0, // 0 → 0.5: part of each panel's width that fades out (left + right)
     featherY = null, // 0 → 0.5: same for top + bottom (null = same as feather)
-    opacity = 1, // panels transparency: 0 = invisible, 1 = opaque
+    opacity = 0.1, // panels transparency: 0 = invisible, 1 = opaque
     animation = {}, // default animation for every panel (see PanelAnimation.js)
     stagger = 0, // extra delay added per panel (s) → wave effect around the cylinder
     gazeAngle = 15, // degrees: how close to the center of the view a panel must be

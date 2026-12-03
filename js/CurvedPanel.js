@@ -26,7 +26,6 @@ export default class CurvedPanel {
       alphaMap: feather > 0 || featherY > 0 ? CurvedPanel.featherTexture(feather, featherY) : null,
       // false = overlapping panels blend together instead of hiding each other.
       depthWrite: false,
-      blending: THREE.AdditiveBlending
     });
 
     // Empty geometry until MediaCylinder calls build().
