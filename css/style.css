@@ -1,3 +1,39 @@
+/* ---------- Fonts ---------- */
+@font-face {
+  font-family: 'ABC Maxi Round Trial';
+  src: url('../assets/fonts/ABCMaxiRound-Regular-Trial.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Okomito';
+  src: url('../assets/fonts/Okomito-Light.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Okomito';
+  src: url('../assets/fonts/Okomito-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Okomito';
+  src: url('../assets/fonts/Okomito-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --black: #000;
+  --white: #fff;
+  --grey: #8a8a8a;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -9,8 +45,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #000;
-  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Okomito', system-ui, sans-serif;
+  font-weight: 400;
 }
 
 #camerafeed {
@@ -30,13 +68,34 @@ body {
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  background: #111;
-  color: #fff;
-  font-size: 1.1rem;
+  padding: 2rem 2rem 3rem;
+  background: var(--black);
+  color: var(--grey);
+  font-family: 'Okomito', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  text-align: center;
   z-index: 10;
   transition: opacity 0.4s ease;
+}
+
+#title {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, 0%);
+  margin: 0;
+  font-family: 'ABC Maxi Round Trial', 'Okomito', sans-serif;
+  font-weight: 400;
+  font-size: 11.5vw;
+  line-height: 1;
+  color: var(--white);
+  white-space: nowrap;
+  z-index: 11;
+  pointer-events: none;
+  text-transform: uppercase;
 }
 
 .hint {
@@ -44,14 +103,20 @@ body {
   left: 50%;
   bottom: 2rem;
   transform: translateX(-50%);
-  padding: 0.6rem 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1.1rem;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--white);
+  font-family: 'Okomito', system-ui, sans-serif;
+  font-weight: 300;
   font-size: 0.9rem;
-  white-space: nowrap;
+  text-align: center;
   z-index: 5;
   pointer-events: none;
+  transition: opacity 0.4s ease;
 }
 
 #reticle {
@@ -61,9 +126,8 @@ body {
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--white);
   border-radius: 50%;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
   z-index: 5;
   pointer-events: none;
 }

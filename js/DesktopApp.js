@@ -3,7 +3,7 @@ import KeyboardControls from './KeyboardControls.js';
 
 /**
  * DesktopApp — desktop version.
- * No 8th Wall: a plain Three.js 3D space (floor grid) that you can
+ * No 8th Wall: a plain Three.js 3D space (black room, white grid) that you can
  * explore with the arrow keys. Same scene content as the AR version.
  */
 export default class DesktopApp extends App {
@@ -12,7 +12,7 @@ export default class DesktopApp extends App {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1d2230);
+    scene.background = new THREE.Color(0x000000);
 
     const camera = new THREE.PerspectiveCamera(60, 1, 0.01, 100);
 
@@ -38,21 +38,38 @@ export default class DesktopApp extends App {
     renderer.setAnimationLoop(() => this.loop());
   }
 
-  /** Floor grid + axes so the 3D space is visible. */
-  addEnvironment(scene) {
-    const grid = new THREE.GridHelper(20, 20, 0x8899bb, 0x3a4256);
-    scene.add(grid);
+  /**
+   * Black space with a white grid on the floor and on 4 walls around you.
+   * size = width/depth of the room, height = wall height, step = cell size (meters).
+   */
+  addEnvironment(scene, { size = 20, height = 10, step = 1, color = 0xffffff } = {}) {
+    const material = new THREE.LineBasicMaterial({ color });
+    const half = size / 2;
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(20, 20),
-      new THREE.MeshStandardMaterial({ color: 0x262c3b })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.001; // just under the grid
-    floor.receiveShadow = true;
-    scene.add(floor);
+    // Floor (y = 0)
+    scene.add(this.createGrid(size, size, step, material, (u, v) => [u, 0, v]));
 
-    scene.add(new THREE.AxesHelper(1));
+    // 4 walls: u = horizontal along the wall, v = height
+    scene.add(this.createGrid(size, height, step, material, (u, v) => [u, v + height / 2, -half])); // front
+    scene.add(this.createGrid(size, height, step, material, (u, v) => [u, v + height / 2, half]));  // back
+    scene.add(this.createGrid(size, height, step, material, (u, v) => [-half, v + height / 2, u])); // left
+    scene.add(this.createGrid(size, height, step, material, (u, v) => [half, v + height / 2, u]));  // right
+  }
+
+  /**
+   * Flat grid of lines, width × height, centered on (0, 0) in its own (u, v) plane.
+   * toWorld(u, v) → [x, y, z] places it in the scene.
+   */
+  createGrid(width, height, step, material, toWorld) {
+    const points = [];
+    const w = width / 2;
+    const h = height / 2;
+    for (let u = -w; u <= w + 1e-6; u += step) points.push(...toWorld(u, -h), ...toWorld(u, h));
+    for (let v = -h; v <= h + 1e-6; v += step) points.push(...toWorld(-w, v), ...toWorld(w, v));
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    return new THREE.LineSegments(geometry, material);
   }
 
   resize() {

@@ -14,8 +14,7 @@
  * Settings not given here use the defaults from App.js → buildScene().
  */
 export const PANEL_SOURCES = [
-  // 2018 – 2022
-  'assets/video/2018-10-23.mp4',
+  // 2019 – 2022
   'assets/img/2019-03-02.jpg',
   'assets/img/2019-03-30.jpg',
   'assets/img/2019-04-18.jpg',
