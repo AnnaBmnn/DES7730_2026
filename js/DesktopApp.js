@@ -47,7 +47,7 @@ export default class DesktopApp extends App {
   }
 
   /**
-   * Black space with a white grid on the floor and on 4 walls around you.
+   * Black space with a white grid on the floor, the ceiling and 4 walls around you.
    * size = width/depth of the room, height = wall height, step = cell size (meters).
    */
   addEnvironment(scene, { size = 20, height = 10, step = 1, color = 0xffffff } = {}) {
@@ -56,6 +56,9 @@ export default class DesktopApp extends App {
 
     // Floor (y = 0)
     scene.add(this.createGrid(size, size, step, material, (u, v) => [u, 0, v]));
+
+    // Ceiling (y = wall height)
+    scene.add(this.createGrid(size, size, step, material, (u, v) => [u, height, v]));
 
     // 4 walls: u = horizontal along the wall, v = height
     scene.add(this.createGrid(size, height, step, material, (u, v) => [u, v + height / 2, -half])); // front
