@@ -100,9 +100,13 @@ body {
 
 .hint {
   position: fixed;
-  left: 50%;
+  /* left + right + margin auto: centered, and free to use the full width
+     (left: 50% + translate limited it to half the screen). */
+  left: 0;
+  right: 0;
   bottom: 2rem;
-  transform: translateX(-50%);
+  margin: 0 auto;
+  width: fit-content;
   max-width: calc(100vw - 1rem);
   padding: 0.6rem 1.1rem;
   border-radius: 999px;
