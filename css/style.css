@@ -103,7 +103,7 @@ body {
   left: 50%;
   bottom: 2rem;
   transform: translateX(-50%);
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100vw - 1rem);
   padding: 0.6rem 1.1rem;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.25);
@@ -117,6 +117,7 @@ body {
   z-index: 5;
   pointer-events: none;
   transition: opacity 0.4s ease;
+  text-transform: uppercase;
 }
 
 #reticle {
@@ -135,4 +136,51 @@ body {
 .hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+/* ---------- 8th Wall popup (motion sensors, iPhone) ----------
+   Built by the 8th Wall engine; these rules replace its default look.
+   Text is translated in js/PermissionPrompt.js. */
+body .prompt-box-8w {
+  width: min(20em, calc(100vw - 2rem));
+  padding: 1.4rem 1.2rem 1.2rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  filter: none;
+  color: var(--white);
+  font-family: 'Okomito', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+body .prompt-box-8w p {
+  margin: 0 0 1.2rem;
+}
+
+body .prompt-button-8w {
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--grey);
+  background: transparent;
+  color: var(--grey);
+  font-family: 'Okomito', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+body .prompt-button-8w.button-primary-8w {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+  font-weight: 700;
+}
+
+/* Everything behind the popup is blurred while it is open. */
+body:has(.prompt-box-8w) > :not(.prompt-box-8w):not(script) {
+  filter: blur(8px);
+  transition: filter 0.3s ease;
 }

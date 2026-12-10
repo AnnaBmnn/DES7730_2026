@@ -1,4 +1,5 @@
 import App from './App.js';
+import DesktopApp from './DesktopApp.js';
 
 /**
  * ARApp — mobile version.
@@ -47,6 +48,10 @@ export default class ARApp extends App {
       name: 'ar-app',
       onStart: () => this.onStart(),
       onUpdate: () => this.onUpdate(),
+      // Camera refused (or no camera) → status 'failed'.
+      onCameraStatusChange: ({ status, reason }) => {
+        if (status === 'failed') this.onError(new Error(`camera ${reason}`));
+      },
       onException: (error) => this.onError(error),
     };
   }
@@ -72,10 +77,27 @@ export default class ARApp extends App {
     this.sceneManager.update(this.clock.getDelta());
   }
 
+  /** AR cannot start (camera / motion sensors refused, no camera…) → desktop version. */
   onError(error) {
-    console.error('[8th Wall]', error);
-    this.showError(
-      "Impossible de démarrer la réalité augmentée. Vérifiez l'accès à la caméra (HTTPS requis)."
-    );
+    console.warn('[8th Wall] AR unavailable, switching to the 3D version:', error);
+    this.fallbackToDesktop();
+  }
+
+  fallbackToDesktop() {
+    if (this.fellBack) return; // 8th Wall can report several errors in a row
+    this.fellBack = true;
+
+    try {
+      XR8.stop();
+      XR8.clearCameraPipelineModules();
+    } catch (e) {
+      // Engine was not running yet: nothing to stop.
+    }
+
+    // Fresh canvas: the old one keeps 8th Wall's WebGL context.
+    const canvas = this.canvas.cloneNode(false);
+    this.canvas.replaceWith(canvas);
+
+    new DesktopApp(canvas.id).start();
   }
 }

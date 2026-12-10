@@ -1,5 +1,6 @@
 import App from './App.js';
 import KeyboardControls from './KeyboardControls.js';
+import TouchLookControls from './TouchLookControls.js';
 
 /**
  * DesktopApp — desktop version.
@@ -33,7 +34,14 @@ export default class DesktopApp extends App {
     window.addEventListener('resize', () => this.resize());
 
     this.hideLoading();
-    this.showHint('Clic maintenu : dessiner · ← → tourner · Maj + ↑ ↓ regarder en haut / en bas · ↑ ↓ avancer');
+
+    if (App.isMobile()) {
+      // Phone without AR (camera refused): no arrow keys → slide the finger to look around.
+      this.touchLook = new TouchLookControls(camera, this.canvas);
+      this.showHint('Gardez le doigt sur l\'écran et glissez pour regarder autour de vous et dessiner');
+    } else {
+      this.showHint('Clic maintenu : dessiner · ← → tourner · Maj + ↑ ↓ regarder en haut / en bas · ↑ ↓ avancer');
+    }
 
     renderer.setAnimationLoop(() => this.loop());
   }
