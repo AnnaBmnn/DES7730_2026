@@ -6,6 +6,9 @@ import DesktopApp from './DesktopApp.js';
  * Starts the 8th Wall engine (world tracking) and renders the scene in AR.
  */
 export default class ARApp extends App {
+  // Images appear a little less often in AR than on desktop (0.2 s).
+  revealEvery = 0.3;
+
   /** Waits for the 8th Wall engine (XR8) to be loaded, then starts. */
   start() {
     if (window.XR8) {

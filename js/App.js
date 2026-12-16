@@ -17,6 +17,9 @@ export default class App {
 
     this.sceneManager = new SceneManager();
     this.clock = new THREE.Clock();
+
+    // Seconds between two images appearing where you look (ARApp overrides it).
+    this.revealEvery = 0.2;
   }
 
   /** World tracking (SLAM) only works on phones/tablets. */
@@ -65,7 +68,7 @@ export default class App {
         easing: 'sine',  // linear | sine | easeInOutCubic | easeOutBack | easeOutElastic
       },
       gazeAngle: 15, // degrees: looking at a visible image keeps it longer
-      revealEvery: 0.2, // seconds: one new image appears where you look, every 2 s
+      revealEvery: this.revealEvery, // seconds between two new images where you look
                       // (with linger, the images left behind form a trail following your gaze)
     });
     this.sceneManager.add(gallery);
